@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greedy Algorithms — Lesson &amp; Reviewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF6;
+  --paper-dim:#F1EEE4;
+  --panel:#FFFFFF;
+  --ink:#1B2521;
+  --ink-soft:#4B564F;
+  --ink-faint:#8B9790;
+  --line:#DDD8C7;
+  --line-soft:#EAE6D8;
+  --forest:#2F6844;
+  --forest-deep:#1B3E29;
+  --forest-tint:#E6EEE7;
+  --amber:#C97A3D;
+  --amber-tint:#F6E7D8;
+  --sage:#8A9A90;
+  --code-bg:#16211C;
+  --code-ink:#DCEBE2;
+  --code-accent:#8FD6A8;
+  --danger:#B4482F;
+  --danger-tint:#F5E1DA;
+  --shadow: 0 1px 2px rgba(27,37,33,0.04), 0 8px 24px rgba(27,37,33,0.06);
+  --radius: 14px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 .4em;
+  letter-spacing:-0.01em;
+}
+p{margin:0 0 1em;}
+::selection{background:var(--amber-tint);color:var(--ink);}
+a{color:inherit;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- App shell ---------- */
+.app{
+  display:grid;
+  grid-template-columns:272px 1fr;
+  min-height:100vh;
+}
+@media (max-width: 880px){
+  .app{grid-template-columns:1fr;}
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  background:var(--forest-deep);
+  color:#EFEFE6;
+  padding:28px 22px 32px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+@media (max-width: 880px){
+  .sidebar{position:relative;height:auto;}
+}
+.brand{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,0.14);
+}
+.brand .kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--code-accent);
+}
+.brand h1{
+  font-size:22px;
+  color:#fff;
+  margin:0;
+}
+.brand .sub{
+  font-size:12.5px;
+  color:rgba(239,239,230,0.6);
+}
+.mode-toggle{
+  display:flex;
+  background:rgba(255,255,255,0.08);
+  border-radius:10px;
+  padding:4px;
+  gap:4px;
+}
+.mode-toggle button{
+  flex:1;
+  border:none;
+  background:transparent;
+  color:rgba(239,239,230,0.7);
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:13px;
+  padding:9px 6px;
+  border-radius:7px;
+  cursor:pointer;
+  transition:.18s ease;
+}
+.mode-toggle button.active{
+  background:var(--amber);
+  color:#26170B;
+}
+.nav-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:rgba(239,239,230,0.45);
+  margin-top:4px;
+}
+.topic-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  flex:1;
+}
+.topic-list button{
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:none;
+  color:rgba(239,239,230,0.78);
+  padding:9px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  font-size:13.5px;
+  font-family:'Inter',sans-serif;
+  transition:.15s ease;
+}
+.topic-list button .num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--code-accent);
+  min-width:20px;
+}
+.topic-list button:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.topic-list button.active{
+  background:rgba(255,255,255,0.13);
+  color:#fff;
+  font-weight:600;
+}
+.sidebar-foot{
+  font-size:11.5px;
+  color:rgba(239,239,230,0.4);
+  border-top:1px solid rgba(255,255,255,0.12);
+  padding-top:14px;
+  line-height:1.5;
+}
+
+/* ---------- Main ---------- */
+.main{
+  padding:40px 56px 90px;
+  max-width:980px;
+}
+@media (max-width: 880px){
+  .main{padding:28px 20px 70px;}
+}
+
+/* progress bar for learn mode */
+.progress-track{
+  height:4px;
+  width:100%;
+  background:var(--line-soft);
+  border-radius:99px;
+  overflow:hidden;
+  margin-bottom:28px;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--forest),var(--amber));
+  border-radius:99px;
+  transition:width .3s ease;
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--forest);
+  background:var(--forest-tint);
+  padding:5px 12px;
+  border-radius:99px;
+  margin-bottom:14px;
+}
+.slide-title{
+  font-size:clamp(28px,4vw,40px);
+  line-height:1.08;
+  margin-bottom:6px;
+}
+.slide-tagline{
+  color:var(--ink-soft);
+  font-size:17px;
+  max-width:640px;
+  margin-bottom:30px;
+}
+
+.section-block{
+  margin-bottom:34px;
+}
+.section-block h3{
+  font-size:15px;
+  font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--forest);
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.section-block h3::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  box-shadow:var(--shadow);
+}
+.card + .card{margin-top:14px;}
+
+ul.styled, ol.styled{
+  margin:0;
+  padding-left:22px;
+}
+ul.styled li, ol.styled li{margin-bottom:8px;}
+ul.styled li:last-child, ol.styled li:last-child{margin-bottom:0;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.chip{
+  background:var(--paper-dim);
+  border:1px solid var(--line);
+  padding:5px 12px;
+  border-radius:99px;
+  font-size:12.5px;
+  color:var(--ink-soft);
+}
+
+pre.code-block{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  border-radius:12px;
+  padding:20px 22px;
+  overflow-x:auto;
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  line-height:1.7;
+  margin:0;
+}
+pre.code-block .fn{color:var(--code-accent);}
+pre.code-block .cm{color:#8199AC;font-style:italic;}
+
+.complexity-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+@media (max-width:620px){.complexity-grid{grid-template-columns:1fr;}}
+.complexity-box{
+  background:var(--paper-dim);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 18px;
+}
+.complexity-box .label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink-faint);
+  margin-bottom:8px;
+}
+.complexity-box .big{
+  font-family:'JetBrains Mono',monospace;
+  font-size:20px;
+  color:var(--forest-deep);
+  font-weight:600;
+  margin-bottom:4px;
+}
+.complexity-box ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink-soft);}
+
+/* ---- Greedy Trail (signature component) ---- */
+.trail-wrap{overflow-x:auto;padding:6px 2px 14px;}
+.trail{
+  display:flex;
+  align-items:center;
+  gap:0;
+  min-width:max-content;
+  padding:10px 4px;
+}
+.trail-node{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  min-width:78px;
+}
+.trail-node .dot{
+  width:40px;height:40px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+  border:2px solid var(--line);
+  background:#fff;
+  color:var(--ink-faint);
+  position:relative;
+}
+.trail-node.picked .dot{
+  background:var(--amber);
+  border-color:var(--amber);
+  color:#26170B;
+}
+.trail-node.final .dot{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#fff;
+  box-shadow:0 0 0 4px var(--forest-tint);
+}
+.trail-node.skipped .dot{
+  color:var(--danger);
+  border-color:var(--danger-tint);
+  background:var(--danger-tint);
+  text-decoration:line-through;
+}
+.trail-node .lbl{font-size:11.5px;color:var(--ink-soft);font-weight:600;text-align:center;}
+.trail-node .sub{font-size:10.5px;color:var(--ink-faint);text-align:center;font-family:'JetBrains Mono',monospace;}
+.trail-connector{
+  width:34px;height:2px;
+  background:var(--line);
+  margin:0 -2px;
+  align-self:center;
+  margin-top:-24px;
+}
+.trail-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-faint);margin-top:4px;}
+.trail-legend span{display:inline-flex;align-items:center;gap:6px;}
+.trail-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+.callout{
+  border-left:3px solid var(--forest);
+  background:var(--forest-tint);
+  padding:14px 18px;
+  border-radius:0 10px 10px 0;
+  font-size:14.5px;
+  color:var(--forest-deep);
+}
+.callout.warn{
+  border-left-color:var(--danger);
+  background:var(--danger-tint);
+  color:#6E2E1C;
+}
+.callout strong{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+
+.result-line{
+  font-family:'JetBrains Mono',monospace;
+  font-size:14px;
+  color:var(--forest-deep);
+  background:var(--forest-tint);
+  padding:10px 14px;
+  border-radius:8px;
+  margin-top:12px;
+  display:inline-block;
+}
+
+/* nav controls */
+.slide-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:44px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+}
+.nav-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:11px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  color:var(--ink);
+  transition:.15s ease;
+}
+.nav-btn:hover:not(:disabled){border-color:var(--forest);color:var(--forest);}
+.nav-btn:disabled{opacity:.35;cursor:default;}
+.nav-btn.primary{background:var(--forest);color:#fff;border-color:var(--forest);}
+.nav-btn.primary:hover{background:var(--forest-deep);}
+.slide-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);}
+
+/* ---------- Review mode ---------- */
+.review-tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+.review-tab{
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:9px 16px;
+  border-radius:99px;
+  font-weight:600;
+  font-size:13.5px;
+  cursor:pointer;
+  color:var(--ink-soft);
+}
+.review-tab.active{background:var(--forest);border-color:var(--forest);color:#fff;}
+
+table.cheat{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--panel);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+table.cheat th, table.cheat td{
+  text-align:left;
+  padding:12px 16px;
+  font-size:13.5px;
+  border-bottom:1px solid var(--line-soft);
+}
+table.cheat th{
+  font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--ink-faint);
+  background:var(--paper-dim);
+}
+table.cheat td.time, table.cheat td.space{font-family:'JetBrains Mono',monospace;color:var(--forest-deep);}
+table.cheat tr:last-child td{border-bottom:none;}
+
+.flash-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:16px;
+}
+.flashcard{
+  perspective:1200px;
+  height:170px;
+  cursor:pointer;
+}
+.flashcard-inner{
+  position:relative;
+  width:100%;height:100%;
+  transition:transform .5s cubic-bezier(.4,.2,.2,1);
+  transform-style:preserve-3d;
+}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+.flashcard-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;
+  border-radius:14px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  box-shadow:var(--shadow);
+}
+.flashcard-face.front{
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.flashcard-face.front .tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.flashcard-face.front h4{font-size:16.5px;margin:0;}
+.flashcard-face.back{
+  background:var(--forest-deep);
+  color:#EFEFE6;
+  transform:rotateY(180deg);
+  font-size:13px;
+  line-height:1.5;
+}
+.flashcard-face .hint{position:absolute;bottom:10px;right:14px;font-size:10px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;}
+.flashcard-face.back .hint{color:rgba(239,239,230,0.4);}
+
+.quiz-card{max-width:640px;}
+.quiz-progress{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);margin-bottom:10px;}
+.quiz-q{font-size:19px;margin-bottom:18px;font-family:'Fraunces',serif;font-weight:600;}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.quiz-opt{
+  text-align:left;
+  border:1.5px solid var(--line);
+  background:var(--panel);
+  padding:13px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:14.5px;
+  font-family:'Inter',sans-serif;
+  color:var(--ink);
+  transition:.15s ease;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--forest);}
+.quiz-opt.correct{background:var(--forest-tint);border-color:var(--forest);color:var(--forest-deep);font-weight:600;}
+.quiz-opt.incorrect{background:var(--danger-tint);border-color:var(--danger);color:#6E2E1C;font-weight:600;}
+.quiz-opt:disabled{cursor:default;}
+.quiz-explain{
+  font-size:13.5px;
+  color:var(--ink-soft);
+  background:var(--paper-dim);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:18px;
+  display:none;
+}
+.quiz-explain.show{display:block;}
+.quiz-score{
+  text-align:center;
+  padding:50px 20px;
+}
+.quiz-score .num{font-family:'Fraunces',serif;font-size:56px;color:var(--forest);font-weight:600;}
+.quiz-score p{color:var(--ink-soft);}
+
+.hidden{display:none !important;}
+
+/* mobile top bar for sidebar toggle */
+.mobile-bar{display:none;}
+@media (max-width:880px){
+  .mobile-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 20px;background:var(--forest-deep);color:#fff;position:sticky;top:0;z-index:20;
+  }
+  .mobile-bar button{background:rgba(255,255,255,0.12);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .sidebar{display:none;}
+  .sidebar.open{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<div class="mobile-bar">
+  <strong style="font-family:'Fraunces',serif;">Greedy Algorithms</strong>
+  <button id="sidebarToggle">MENU</button>
+</div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="kicker">CSP105 · Course Material No. 8</span>
+      <h1>Greedy Algorithms</h1>
+      <span class="sub">Lesson deck &amp; exam reviewer</span>
+    </div>
+
+    <div class="mode-toggle">
+      <button id="btnLearn" class="active">Learn</button>
+      <button id="btnReview">Review</button>
+    </div>
+
+    <div>
+      <div class="nav-label">Topics</div>
+      <ul class="topic-list" id="topicList"></ul>
+    </div>
+
+    <div class="sidebar-foot">
+      Based on Course Material No. 8 — Greedy Algorithms.<br>Use ← → to move between slides.
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea"></main>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+const topics = [
+{
+  id:'intro', num:'00', title:'What Is a Greedy Algorithm?',
+  tagline:'Build a solution piece by piece, always taking the option that looks best right now — and hope it adds up to the best overall answer.',
+  render: renderIntro
+},
+{
+  id:'activity', num:'01', title:'Activity Selection',
+  tagline:'One resource, many activities — pick the largest possible set that never overlaps.',
+  strategy:'Sort every activity by finish time, then walk through them in order, keeping any activity whose start time is at or after the finish time of the last one you kept.',
+  why:['Optimal substructure — once the earliest-finishing activity is fixed, what remains is a smaller version of the same problem.','Greedy choice property — the activity that finishes earliest can never block more future options than any other valid first pick.'],
+  steps:[
+    'Sort all activities by finish time, ascending.',
+    'Select the first activity (the one that finishes earliest).',
+    'Scan the rest in order — if an activity\'s start time is ≥ the finish time of the last selected activity, select it too.',
+    'Repeat until every activity has been considered.'
+  ],
+  pseudocode:`ActivitySelection(activities):
+    sort activities by finish time
+    selected = [first activity]
+    last_finish = finish time of first activity
+
+    for i = 2 to n:
+        if start[i] >= last_finish:
+            selected.append(activity[i])
+            last_finish = finish[i]
+
+    return selected`,
+  complexity:{time:'O(n log n)', timeNotes:['Sorting dominates: O(n log n)','Single linear scan afterwards: O(n)'], space:'O(n)', spaceNotes:['Storing n (start, finish) pairs: O(n)','A few tracking variables: O(1) extra']},
+  applications:['Scheduling meetings or lectures in a shared room','CPU job scheduling','Resource allocation','Project task planning'],
+  example:{
+    narrative:'Six candidate activities, one classroom. Sorted by finish time, the algorithm keeps a candidate only if it starts on or after the last one it kept finishes.',
+    trail:[
+      {label:'A1',sub:'1–3',state:'picked'},
+      {label:'A2',sub:'2–4',state:'skipped'},
+      {label:'A3',sub:'3–5',state:'picked'},
+      {label:'A4',sub:'0–6',state:'skipped'},
+      {label:'A5',sub:'5–7',state:'picked'},
+      {label:'A6',sub:'8–9',state:'final'}
+    ],
+    result:'Optimal set = { A1, A3, A5, A6 } → 4 activities scheduled'
+  }
+},
+{
+  id:'knapsack', num:'02', title:'Fractional Knapsack',
+  tagline:'A bag with limited capacity, items you can slice into fractions — fill it to maximize value.',
+  strategy:'Rank every item by value-to-weight ratio, then fill the bag from the highest ratio down. Take an item whole if it fits; otherwise take just the fraction that fits and stop.',
+  why:['Optimal substructure — after taking the best-ratio item, the remaining capacity is a smaller instance of the same problem.','Greedy choice property — because fractions are allowed, the highest-ratio item can always be packed first without ever being a wasted choice.'],
+  steps:[
+    'Compute value ÷ weight for every item.',
+    'Sort items by that ratio, descending.',
+    'Initialise total value = 0.',
+    'For each item: take it whole if it fits, otherwise take the fraction that fits and stop.'
+  ],
+  pseudocode:`FractionalKnapsack(W, items):
+    for each item:
+        compute ratio = value / weight
+    sort items by ratio in descending order
+
+    totalValue = 0
+    for item in items:
+        if item.weight <= W:
+            W -= item.weight
+            totalValue += item.value
+        else:
+            totalValue += item.value * (W / item.weight)
+            break
+
+    return totalValue`,
+  complexity:{time:'O(n log n)', timeNotes:['Sorting by ratio: O(n log n)','Filling the bag: O(n)'], space:'O(n)', spaceNotes:['Storing items with their ratios: O(n)']},
+  applications:['Resource allocation to maximize profit under a capacity limit','Cargo loading','Budget management','Bandwidth allocation in networks'],
+  example:{
+    narrative:'Capacity W = 50. Items ranked by value/weight: I1 (6.0), I2 (5.0), I3 (4.0).',
+    trail:[
+      {label:'I1',sub:'ratio 6.0',state:'picked'},
+      {label:'I2',sub:'ratio 5.0',state:'picked'},
+      {label:'I3',sub:'2/3 taken',state:'final'}
+    ],
+    result:'60 + 100 + 80 = 240 total value (I3 taken as a 2/3 fraction)'
+  },
+  extraCallout:{type:'warn', title:'Not the same as 0/1 Knapsack', body:'The moment items must be taken whole (0/1 Knapsack), the greedy ratio trick stops guaranteeing an optimal answer — that version needs Dynamic Programming.'}
+},
+{
+  id:'huffman', num:'03', title:'Huffman Coding',
+  tagline:'Give frequent symbols short codes and rare symbols long codes — a greedy tree-build that compresses data optimally.',
+  strategy:'Repeatedly merge the two least-frequent nodes into a new parent node until only one node — the tree root — remains.',
+  why:['Optimal substructure — merging the two rarest symbols and solving the smaller remaining problem yields an optimal tree overall.','Greedy choice property — combining the least-frequent pair first always minimises the total weighted code length.'],
+  steps:[
+    'Load every character into a min-heap keyed by frequency.',
+    'While more than one node remains: pop the two smallest, sum their frequencies into a new internal node, push it back.',
+    'The last remaining node is the root of the Huffman tree.',
+    'Walk the tree — left edge = 0, right edge = 1 — to read off each character\'s code.'
+  ],
+  pseudocode:`Huffman(C):
+    Q = priority_queue(C)     # min-heap by frequency
+
+    while size(Q) > 1:
+        left  = Extract_Min(Q)
+        right = Extract_Min(Q)
+
+        newNode = Node()
+        newNode.freq  = left.freq + right.freq
+        newNode.left  = left
+        newNode.right = right
+        Insert(Q, newNode)
+
+    root = Extract_Min(Q)
+    return root
+
+Generate_Codes(node, code):
+    if node is a leaf:
+        print(node.character, ":", code)
+    else:
+        Generate_Codes(node.left,  code + "0")
+        Generate_Codes(node.right, code + "1")`,
+  complexity:{time:'O(n log n)', timeNotes:['Building the heap: O(n)','n − 1 extract + insert rounds: O(n log n)'], space:'O(n + N)', spaceNotes:['Frequency table & tree: O(n)','Encoded output string: O(N)']},
+  applications:['File compression (ZIP, GZIP)','Image compression (JPEG)','Audio/video compression (MP3, MPEG)','Network data transfer optimization'],
+  example:{
+    narrative:'Frequencies A:5, B:9, C:12, D:13, E:16, F:45. Repeatedly combine the two smallest until one root remains.',
+    trail:[
+      {label:'A+B',sub:'5+9=14',state:'picked'},
+      {label:'C+D',sub:'12+13=25',state:'picked'},
+      {label:'+E',sub:'14+16=30',state:'picked'},
+      {label:'25+30',sub:'=55',state:'picked'},
+      {label:'45+55',sub:'root=100',state:'final'}
+    ],
+    result:'Codes: F=0, C=100, D=101, A=1100, B=1101, E=111'
+  }
+},
+{
+  id:'jobseq', num:'04', title:'Job Sequencing with Deadlines',
+  tagline:'Every job takes one unit of time and has a deadline and a profit — squeeze in the most profitable set.',
+  strategy:'Sort jobs by profit, highest first, and drop each job into the latest still-open time slot at or before its deadline.',
+  why:['Optimal substructure — after placing the most profitable job in its best slot, the remaining jobs and slots form a smaller version of the same problem.','Greedy choice property — always trying to secure the highest-profit job first never blocks a better outcome, because it\'s slotted as late as possible.'],
+  steps:[
+    'Sort all jobs by profit, highest to lowest.',
+    'Create an empty slot for every unit of time up to the maximum deadline.',
+    'For each job (in profit order): scan from its deadline down to slot 1 and place it in the first free slot found.',
+    'If no free slot exists at or before the deadline, skip the job.'
+  ],
+  pseudocode:`JobSequencing(jobs):
+    sort jobs in decreasing order of profit
+    maxDeadline = maximum deadline among jobs
+    slots = [empty] * maxDeadline
+    result = []
+
+    for job in jobs:
+        for t = job.deadline down to 1:
+            if slots[t] is empty:
+                slots[t] = job
+                result.append(job)
+                break
+
+    return result`,
+  complexity:{time:'O(n log n)', timeNotes:['Sorting by profit: O(n log n)','Naive slot search: O(n²)','With Union-Find slot optimisation: O(n log n)'], space:'O(n)', spaceNotes:['Job storage: O(n)','Slot array: O(max deadline) ≤ O(n)']},
+  applications:['OS task scheduling','CPU job scheduling with priority/profit','Cloud resource allocation','Project and task management with deadlines'],
+  example:{
+    narrative:'J1(d2,p100) J3(d2,p27) J4(d1,p25) J2(d1,p19) J5(d3,p15) — processed in profit order.',
+    trail:[
+      {label:'J1',sub:'→ slot 2',state:'picked'},
+      {label:'J3',sub:'→ slot 1',state:'picked'},
+      {label:'J4',sub:'no slot',state:'skipped'},
+      {label:'J2',sub:'no slot',state:'skipped'},
+      {label:'J5',sub:'→ slot 3',state:'final'}
+    ],
+    result:'Scheduled = { J3, J1, J5 } → maximum profit = 27 + 100 + 15 = 142'
+  }
+},
+{
+  id:'coinchange', num:'05', title:'Coin Change (Greedy Version)',
+  tagline:'Make change with as few coins as possible by always grabbing the largest denomination that still fits.',
+  strategy:'Repeatedly subtract the largest coin value that is less than or equal to the amount remaining, until the amount reaches zero.',
+  why:['Works cleanly on canonical systems (like most real currencies) where each denomination is a clean multiple relationship of the next.','Breaks down on non-canonical denominations — greedy has no way to "look ahead" and can lock in a locally good, globally bad pick.'],
+  steps:[
+    'Sort coin denominations in decreasing order.',
+    'For each coin: while the remaining amount ≥ coin value, use it and subtract.',
+    'Stop once the amount reaches 0.'
+  ],
+  pseudocode:`GreedyCoinChange(coins[], A):
+    sort coins in decreasing order
+    result = []
+
+    for coin in coins:
+        while A >= coin:
+            A = A - coin
+            result.append(coin)
+
+    return result`,
+  complexity:{time:'O(m log m + k)', timeNotes:['Sorting m denominations: O(m log m)','Greedy selection: O(m + k)'], space:'O(m + k)', spaceNotes:['Output coin list: O(k)','Denomination list & counters: O(m)']},
+  applications:['ATM cash dispensing','Vending machines','Currency change-making software'],
+  example:{
+    narrative:'Coins {1, 5, 10, 25}, amount = 63.',
+    trail:[
+      {label:'25',sub:'→38',state:'picked'},
+      {label:'25',sub:'→13',state:'picked'},
+      {label:'10',sub:'→3',state:'picked'},
+      {label:'1',sub:'→2',state:'picked'},
+      {label:'1',sub:'→1',state:'picked'},
+      {label:'1',sub:'→0',state:'final'}
+    ],
+    result:'Change = {25, 25, 10, 1, 1, 1} → 6 coins'
+  },
+  extraCallout:{type:'warn', title:'Where greedy breaks', body:'Coins {1, 3, 4}, amount = 6 → greedy picks 4 + 1 + 1 = 3 coins, but the optimal answer is 3 + 3 = 2 coins. Guaranteeing correctness on any coin system needs Dynamic Programming.'}
+},
+{
+  id:'interval-sched', num:'06', title:'Interval Scheduling',
+  tagline:'One resource, many intervals — the same shape as Activity Selection, applied to general interval sets.',
+  strategy:'Sort by finish time and greedily keep any interval that starts no earlier than the finish time of the last one kept.',
+  why:['Same greedy-choice logic as Activity Selection: picking the earliest-finishing interval leaves the most room for everything still to come.'],
+  steps:[
+    'Sort all intervals by finish time, ascending.',
+    'Initialise an empty result set.',
+    'For each interval in order: if it does not overlap the last chosen one, select it.',
+    'Return the result set.'
+  ],
+  pseudocode:`IntervalScheduling(intervals):
+    sort intervals by finish time
+    result = []
+    lastFinish = -infinity
+
+    for interval in intervals:
+        if interval.start >= lastFinish:
+            result.append(interval)
+            lastFinish = interval.finish
+
+    return result`,
+  complexity:{time:'O(n log n)', timeNotes:['Sorting by finish time: O(n log n)','Linear scan: O(n)'], space:'O(n)', spaceNotes:['Storing intervals & result set: O(n)']},
+  applications:['Classroom / lecture scheduling on a single resource','Single-machine job scheduling','Maximizing non-overlapping events in a calendar'],
+  example:{
+    narrative:'Intervals I1(1,3) I2(2,5) I3(4,6) I4(6,7) I5(5,8) I6(8,9), sorted by finish time.',
+    trail:[
+      {label:'I1',sub:'1–3',state:'picked'},
+      {label:'I2',sub:'2–5',state:'skipped'},
+      {label:'I3',sub:'4–6',state:'picked'},
+      {label:'I4',sub:'6–7',state:'picked'},
+      {label:'I5',sub:'5–8',state:'skipped'},
+      {label:'I6',sub:'8–9',state:'final'}
+    ],
+    result:'Maximum set = { I1, I3, I4, I6 } → 4 intervals'
+  }
+},
+{
+  id:'interval-part', num:'07', title:'Interval Partitioning',
+  tagline:'Every interval must be scheduled — the goal shifts to using the fewest possible resources.',
+  strategy:'Sort by start time. Track each active resource\'s free-at time in a min-heap; reuse a resource once it frees up, otherwise open a new one.',
+  why:['The minimum number of resources needed always equals the maximum number of intervals overlapping at any single instant — the greedy earliest-start rule discovers exactly that number.'],
+  steps:[
+    'Sort activities by start time.',
+    'Use a min-heap that stores the finish time of whatever occupies each resource.',
+    'For each activity: if its start ≥ the earliest-freeing resource, reuse that resource. Otherwise open a new one.',
+    'The final heap size is the minimum number of resources required.'
+  ],
+  pseudocode:`IntervalPartitioning(activities):
+    sort activities by start time
+    minHeap = priority_queue()   # stores finish times
+
+    for activity in activities:
+        if minHeap not empty and activity.start >= minHeap.top():
+            minHeap.pop()          # free that resource
+        minHeap.push(activity.finish)
+
+    return size(minHeap)   # resources needed`,
+  complexity:{time:'O(n log n)', timeNotes:['Sorting by start time: O(n log n)','n heap push/pop rounds: O(n log n)'], space:'O(n)', spaceNotes:['Interval storage: O(n)','Min-heap of finish times: O(n)']},
+  applications:['Assigning classrooms so every lecture still gets scheduled','CPU scheduling across multiple cores','Event planning with a minimal number of venues'],
+  example:{
+    narrative:'Activities A1(1,4) A2(2,5) A3(3,6) A4(4,7), sorted by start time.',
+    trail:[
+      {label:'A1',sub:'machine 1',state:'picked'},
+      {label:'A2',sub:'machine 2',state:'picked'},
+      {label:'A3',sub:'machine 3',state:'picked'},
+      {label:'A4',sub:'reuses M1',state:'final'}
+    ],
+    result:'Minimum machines required = 3'
+  }
+},
+{
+  id:'mst', num:'08', title:'Minimum Spanning Tree',
+  tagline:'Connect every vertex in a graph as cheaply as possible, with no cycles — via Kruskal\'s or Prim\'s.',
+  strategy:'Kruskal\'s: sort every edge by weight and add it whenever it doesn\'t close a cycle (checked with Union-Find). Prim\'s: grow one tree from a start vertex, always attaching the cheapest edge that reaches outside the tree.',
+  why:['Optimal substructure and the greedy choice property both hold here thanks to the cut property: the lightest edge crossing any cut of the graph always belongs to some MST.'],
+  steps:[
+    'Kruskal\'s — sort edges by weight; for each edge (u, v), add it if u and v sit in different Union-Find sets, then union them; stop at V − 1 edges.',
+    'Prim\'s — start at any vertex; repeatedly pop the minimum-weight edge from a min-heap that reaches an unvisited vertex, and add its neighbouring edges to the heap.'
+  ],
+  pseudocode:`KruskalMST(G):
+    MST = {}
+    for each vertex v in G: MakeSet(v)
+    sort edges of G by weight
+
+    for each edge (u, v) in sorted order:
+        if FindSet(u) != FindSet(v):
+            MST = MST U {(u, v)}
+            Union(u, v)
+    return MST
+
+PrimMST(G, start):
+    MST = {}; visited = {start}
+    minHeap = priority_queue()
+    push all edges from start
+
+    while minHeap not empty and |MST| < V-1:
+        (w, u, v) = minHeap.pop()
+        if v not in visited:
+            visited.add(v); MST.add((u, v))
+            push all edges from v to unvisited vertices
+    return MST`,
+  complexity:{time:'Kruskal O(E log E) · Prim O(E log V)', timeNotes:['Kruskal: sorting edges dominates, O(E log E)','Prim (binary heap): O(E log V)','Prim (Fibonacci heap): O(E + V log V)'], space:'O(V + E)', spaceNotes:['Graph storage: O(V + E)','Union-Find or heap structures: O(V)']},
+  applications:['Designing least-cost communication networks','Road / railway connection planning','Cluster analysis in machine learning','Approximating the Traveling Salesman Problem'],
+  example:{
+    narrative:'4 vertices A B C D. Edges: A-B(1), A-D(2), A-C(3), B-D(4), C-D(5). Both algorithms converge on the same optimal tree.',
+    trail:[
+      {label:'A-B',sub:'w=1',state:'picked'},
+      {label:'A-D',sub:'w=2',state:'picked'},
+      {label:'A-C',sub:'w=3',state:'final'},
+      {label:'B-D',sub:'skip',state:'skipped'},
+      {label:'C-D',sub:'skip',state:'skipped'}
+    ],
+    result:'MST = {A-B, A-D, A-C} → total cost = 1 + 2 + 3 = 6'
+  }
+},
+{
+  id:'dijkstra', num:'09', title:'Dijkstra\'s Shortest Path',
+  tagline:'From one source vertex, find the shortest route to every other vertex — as long as no edge weight is negative.',
+  strategy:'Keep a running "best distance so far" for every vertex. Repeatedly pull the unvisited vertex with the smallest tentative distance and relax (update) its neighbours.',
+  why:['Once a vertex is popped with the smallest tentative distance, that distance can never be improved later — non-negative weights guarantee no shortcut is waiting to be discovered afterward.'],
+  steps:[
+    'Set dist[source] = 0 and dist[v] = ∞ for everything else.',
+    'Push (0, source) onto a min-heap.',
+    'While the heap isn\'t empty: pop the smallest (d, u); skip it if a shorter path was already found.',
+    'For each neighbour v of u: if dist[u] + weight(u,v) < dist[v], update dist[v] and push (dist[v], v).'
+  ],
+  pseudocode:`Dijkstra(G, source):
+    for each vertex v in G: dist[v] = infinity
+    dist[source] = 0
+    minHeap = priority_queue()
+    minHeap.push((0, source))
+
+    while minHeap not empty:
+        (d, u) = minHeap.pop()
+        if d > dist[u]: continue
+
+        for each neighbor v of u:
+            if dist[u] + w(u, v) < dist[v]:
+                dist[v] = dist[u] + w(u, v)
+                minHeap.push((dist[v], v))
+
+    return dist`,
+  complexity:{time:'O((V+E) log V)', timeNotes:['Binary heap: O((V + E) log V)','Fibonacci heap: O(V log V + E)','Naive adjacency matrix: O(V²)'], space:'O(V + E)', spaceNotes:['Distance array: O(V)','Priority queue: O(V)','Graph storage: O(V + E)']},
+  applications:['Network routing protocols (e.g. OSPF)','GPS navigation / shortest driving routes','Robotics path planning','Telecommunications least-cost paths'],
+  example:{
+    narrative:'Source A. Edges A-B(4) A-D(2) B-C(1) B-D(2) D-E(3) C-E(5).',
+    trail:[
+      {label:'A',sub:'0',state:'final'},
+      {label:'D',sub:'2',state:'picked'},
+      {label:'B',sub:'4',state:'picked'},
+      {label:'E',sub:'5',state:'picked'},
+      {label:'C',sub:'5',state:'final'}
+    ],
+    result:'Shortest distances → A=0, D=2, B=4, E=5, C=5'
+  }
+},
+{
+  id:'design', num:'10', title:'The Greedy Design Approach',
+  tagline:'A reusable recipe for spotting and building a greedy algorithm — plus the complexity patterns that keep showing up.',
+  render: renderDesign
+}
+];
+
+const cheatSheet = [
+  ['Activity Selection','O(n log n)','O(n)'],
+  ['Fractional Knapsack','O(n log n)','O(n)'],
+  ['Huffman Coding','O(n log n)','O(n + N)'],
+  ['Job Sequencing w/ Deadlines','O(n log n)','O(n)'],
+  ['Coin Change (greedy)','O(m log m + k)','O(m + k)'],
+  ['Interval Scheduling','O(n log n)','O(n)'],
+  ['Interval Partitioning','O(n log n)','O(n)'],
+  ['Kruskal\'s MST','O(E log E)','O(V + E)'],
+  ['Prim\'s MST','O(E log V)','O(V + E)'],
+  ['Dijkstra\'s Shortest Path','O((V+E) log V)','O(V + E)']
+];
+
+const flashcards = [
+  {tag:'Core Idea', front:'Greedy Choice Property', back:'A globally optimal solution can be reached by repeatedly choosing whatever looks locally optimal at each step — with no need to reconsider earlier choices.'},
+  {tag:'Core Idea', front:'Optimal Substructure', back:'An optimal solution to the whole problem contains optimal solutions to its subproblems. Solve the smaller version the same way you solved the big one.'},
+  {tag:'Complexity', front:'Activity Selection — time complexity?', back:'O(n log n) — dominated by sorting activities by finish time; the selection scan itself is O(n).'},
+  {tag:'Strategy', front:'Fractional Knapsack strategy?', back:'Sort items by value ÷ weight, descending. Take whole items while they fit; take a fraction of the next one to exactly fill remaining capacity.'},
+  {tag:'Strategy', front:'What does Huffman Coding actually build?', back:'A prefix-free binary tree where frequent symbols land closer to the root (shorter codes) and rare symbols land deeper (longer codes) — minimizing total encoded length.'},
+  {tag:'Strategy', front:'Job Sequencing greedy rule?', back:'Sort jobs by profit, descending. Place each job in the latest still-open slot at or before its deadline; skip it if no slot remains.'},
+  {tag:'Limitation', front:'When does greedy Coin Change fail?', back:'On non-canonical denomination sets. Example: {1, 3, 4} for amount 6 — greedy gives 3 coins (4+1+1), optimal is 2 (3+3).'},
+  {tag:'Distinction', front:'Interval Scheduling vs. Interval Partitioning?', back:'Scheduling picks the maximum non-overlapping subset for ONE resource (some intervals get dropped). Partitioning must schedule EVERY interval, using the fewest resources possible.'},
+  {tag:'Graphs', front:'How does Kruskal\'s Algorithm avoid cycles?', back:'It sorts all edges by weight and uses a Union-Find (Disjoint Set) structure — an edge is added only if its two endpoints are currently in different sets.'},
+  {tag:'Graphs', front:'How does Prim\'s Algorithm grow the MST?', back:'One vertex at a time, always attaching the cheapest edge that connects the current tree to a vertex not yet in it — tracked with a min-heap.'},
+  {tag:'Graphs', front:'What does Dijkstra\'s Algorithm require?', back:'Non-negative edge weights. It repeatedly finalizes the closest unvisited vertex and relaxes its neighbours\' distances.'},
+  {tag:'Limitation', front:'Classic counterexample where greedy fails?', back:'The 0/1 Knapsack Problem — since items can\'t be split, the ratio-greedy strategy can lock in a choice that blocks a better combination. Needs Dynamic Programming instead.'}
+];
+
+const quizData = [
+  {q:'What is the defining idea behind any greedy algorithm?', opts:['Try every possible combination and keep the best one','Make the locally optimal choice at each step, hoping it leads to a global optimum','Break the problem into overlapping subproblems and memoize results','Always backtrack when a choice turns out to be wrong'], correct:1, explain:'Greedy algorithms never reconsider a choice — they commit to whatever looks best right now and move forward.'},
+  {q:'Which property lets a problem be solved by combining optimal answers to its subproblems?', opts:['Greedy choice property','Divide and conquer','Optimal substructure','Memoization'], correct:2, explain:'Optimal substructure means an optimal overall solution is built from optimal solutions to smaller instances of the same problem.'},
+  {q:'Activity Selection sorts activities by:', opts:['Start time, ascending','Finish time, ascending','Duration, descending','Number of overlaps'], correct:1, explain:'Sorting by finish time and always taking the earliest-finishing compatible activity leaves the most room for what comes next.'},
+  {q:'What makes Fractional Knapsack different from 0/1 Knapsack?', opts:['It ignores item weights entirely','It requires a Dynamic Programming solution','It allows taking a fraction of an item, not just whole items','It has no capacity constraint'], correct:2, explain:'Allowing fractions is exactly what makes the greedy ratio-based strategy provably optimal for this version.'},
+  {q:'At each step, Huffman Coding combines:', opts:['The two highest-frequency nodes','The root and its nearest leaf','The two lowest-frequency nodes','A random pair of nodes'], correct:2, explain:'Merging the two rarest symbols first pushes them deeper into the tree, giving them longer codes and keeping frequent symbols shallow.'},
+  {q:'In Job Sequencing with Deadlines, each selected job is placed:', opts:['At the earliest available slot','At the latest available slot at or before its deadline','At a random open slot','At slot 1 always'], correct:1, explain:'Scheduling as late as possible preserves earlier slots for other jobs that might have tighter deadlines.'},
+  {q:'Greedy Coin Change can fail to find the minimum number of coins when:', opts:['The amount is very large','The denominations form a non-canonical system, e.g. {1, 3, 4}','There is only one denomination','The amount is zero'], correct:1, explain:'Canonical systems (like most real currencies) are safe for greedy; non-canonical sets can force a suboptimal pick.'},
+  {q:'The goal of Interval Partitioning (unlike Interval Scheduling) is to:', opts:['Drop as many intervals as possible','Schedule every interval using the minimum number of resources','Maximize the number of skipped intervals','Sort intervals by weight'], correct:1, explain:'Every interval must be scheduled in Interval Partitioning — the question is how few resources that requires.'},
+  {q:'Kruskal\'s Algorithm detects cycles using:', opts:['A min-heap of vertex distances','A Union-Find (Disjoint Set) structure','Depth-first search from every vertex','A frequency table'], correct:1, explain:'Union-Find tells Kruskal\'s in near-constant time whether two endpoints are already connected, i.e. whether adding the edge would form a cycle.'},
+  {q:'Prim\'s Algorithm grows the MST by:', opts:['Sorting all edges globally by weight first','Always attaching the cheapest edge that connects the current tree to an outside vertex','Randomly selecting vertices','Running Dijkstra\'s Algorithm first'], correct:1, explain:'Prim\'s stays vertex-centric — it grows one connected tree, always reaching outward through the cheapest available edge.'},
+  {q:'Dijkstra\'s Algorithm assumes edge weights are:', opts:['All equal to 1','Non-negative','Always negative','Irrelevant to the result'], correct:1, explain:'Negative weights can invalidate the greedy "finalize the closest vertex" step, since a longer-looking path could later become shorter.'},
+  {q:'Which problem is the classic textbook example of greedy NOT guaranteeing an optimal answer?', opts:['Activity Selection','Fractional Knapsack','0/1 Knapsack','Minimum Spanning Tree'], correct:2, explain:'Because items in 0/1 Knapsack can\'t be split, the ratio-greedy heuristic can pick an item that blocks a better overall combination — Dynamic Programming is needed for a guaranteed-optimal answer.'}
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let mode = 'learn';
+let currentTopic = 0;
+let reviewTab = 'cheat';
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+/* ============================================================
+   RENDER: SIDEBAR
+   ============================================================ */
+function renderSidebar(){
+  const list = document.getElementById('topicList');
+  list.innerHTML = topics.map((t,i)=>`
+    <li><button data-idx="${i}" class="${mode==='learn' && i===currentTopic ? 'active':''}">
+      <span class="num">${t.num}</span>${t.title}
+    </button></li>
+  `).join('');
+  list.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      currentTopic = parseInt(btn.dataset.idx);
+      mode = 'learn';
+      updateModeButtons();
+      renderMain();
+      renderSidebar();
+    });
+  });
+}
+
+function updateModeButtons(){
+  document.getElementById('btnLearn').classList.toggle('active', mode==='learn');
+  document.getElementById('btnReview').classList.toggle('active', mode==='review');
+}
+
+/* ============================================================
+   TRAIL COMPONENT
+   ============================================================ */
+function trailHTML(items){
+  const nodes = items.map((it,i)=>{
+    return `<div class="trail-node ${it.state}">
+        <div class="dot">${i+1}</div>
+        <div class="lbl">${esc(it.label)}</div>
+        <div class="sub">${esc(it.sub||'')}</div>
+      </div>${ i < items.length-1 ? '<div class="trail-connector"></div>' : ''}`;
+  }).join('');
+  return `
+    <div class="trail-wrap"><div class="trail">${nodes}</div></div>
+    <div class="trail-legend">
+      <span><i style="background:var(--amber)"></i>selected</span>
+      <span><i style="background:var(--forest)"></i>final / result</span>
+      <span><i style="background:var(--danger-tint);border:1px solid var(--danger)"></i>skipped</span>
+    </div>`;
+}
+
+/* ============================================================
+   RENDER: LEARN MODE — generic topic slide
+   ============================================================ */
+function renderTopicSlide(t){
+  let html = `
+    <div class="progress-track"><div class="progress-fill" style="width:${((currentTopic+1)/topics.length*100).toFixed(1)}%"></div></div>
+    <span class="eyebrow">Topic ${t.num} / ${String(topics.length-1).padStart(2,'0')}</span>
+    <h1 class="slide-title">${esc(t.title)}</h1>
+    <p class="slide-tagline">${esc(t.tagline)}</p>
+  `;
+
+  if(t.strategy){
+    html += `<div class="section-block"><h3>Greedy Strategy</h3><div class="card"><p style="margin:0">${esc(t.strategy)}</p>
+      ${t.why ? `<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">${t.why.map(w=>`<div class="callout"><strong>Why greedy works</strong>${esc(w)}</div>`).join('')}</div>` : ''}
+      </div></div>`;
+  }
+
+  if(t.steps){
+    html += `<div class="section-block"><h3>Algorithm Steps</h3><div class="card"><ol class="styled">${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></div>`;
+  }
+
+  if(t.pseudocode){
+    html += `<div class="section-block"><h3>Pseudocode</h3><pre class="code-block">${esc(t.pseudocode)}</pre></div>`;
+  }
+
+  if(t.complexity){
+    html += `<div class="section-block"><h3>Complexity Analysis</h3>
+      <div class="complexity-grid">
+        <div class="complexity-box"><div class="label">Time Complexity</div><div class="big">${t.complexity.time}</div>
+          <ul>${(t.complexity.timeNotes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
+        <div class="complexity-box"><div class="label">Space Complexity</div><div class="big">${t.complexity.space}</div>
+          <ul>${(t.complexity.spaceNotes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
+      </div></div>`;
+  }
+
+  if(t.example){
+    html += `<div class="section-block"><h3>Worked Example</h3><div class="card">
+      <p style="margin-bottom:14px;">${esc(t.example.narrative)}</p>
+      ${trailHTML(t.example.trail)}
+      <div class="result-line">${esc(t.example.result)}</div>
+      </div></div>`;
+  }
+
+  if(t.extraCallout){
+    html += `<div class="callout ${t.extraCallout.type==='warn'?'warn':''}" style="margin-bottom:34px;"><strong>${esc(t.extraCallout.title)}</strong>${esc(t.extraCallout.body)}</div>`;
+  }
+
+  if(t.applications){
+    html += `<div class="section-block"><h3>Real-World Applications</h3><div class="chip-row">${t.applications.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div></div>`;
+  }
+
+  html += `
+    <div class="slide-nav">
+      <button class="nav-btn" id="prevBtn" ${currentTopic===0?'disabled':''}>&larr; Previous</button>
+      <span class="slide-counter">${currentTopic+1} of ${topics.length}</span>
+      <button class="nav-btn primary" id="nextBtn" ${currentTopic===topics.length-1?'disabled':''}>Next &rarr;</button>
+    </div>
+  `;
+  return html;
+}
+
+function renderIntro(t){
+  let html = `
+    <div class="progress-track"><div class="progress-fill" style="width:${((currentTopic+1)/topics.length*100).toFixed(1)}%"></div></div>
+    <span class="eyebrow">Foundations</span>
+    <h1 class="slide-title">${esc(t.title)}</h1>
+    <p class="slide-tagline">${esc(t.tagline)}</p>
+
+    <div class="section-block"><h3>Characteristics of Greedy Algorithms</h3><div class="card">
+      <ol class="styled">
+        <li><strong>Local optimization</strong> — at every step, choose the best option available right now.</li>
+        <li><strong>Feasible solution</strong> — the choice must never violate the problem's constraints.</li>
+        <li><strong>Irrevocable choices</strong> — once made, a decision is never revisited.</li>
+        <li><strong>Optimal substructure</strong> — the problem can be broken into subproblems, and solving each optimally gives an optimal whole.</li>
+        <li><strong>Greedy choice property</strong> — a series of local optima can add up to a global optimum.</li>
+      </ol>
+    </div></div>
+
+    <div class="section-block"><h3>When Greedy Actually Applies</h3><div class="card">
+      <p>A greedy strategy is trustworthy only when a problem shows both:</p>
+      <ul class="styled">
+        <li>Optimal substructure</li>
+        <li>The greedy choice property</li>
+      </ul>
+      <div class="callout warn" style="margin-top:14px;"><strong>If these don't hold</strong>Greedy can still run and produce an answer — it just isn't guaranteed to be the correct one. Proof of correctness always comes before trusting a greedy approach.</div>
+    </div></div>
+
+    <div class="section-block"><h3>General Structure</h3><div class="card">
+      <ol class="styled">
+        <li>Initialize an empty solution set.</li>
+        <li>Selection — choose the locally best candidate.</li>
+        <li>Feasibility check — confirm it doesn't break any constraint.</li>
+        <li>Inclusion — add it permanently to the solution.</li>
+        <li>Repeat until the required elements are chosen.</li>
+      </ol>
+    </div></div>
+
+    <div class="section-block"><h3>Trade-offs</h3>
+      <div class="complexity-grid">
+        <div class="complexity-box"><div class="label">Advantages</div>
+          <ul><li>Simple to design and reason about</li><li>Usually faster than Dynamic Programming</li><li>Efficient in practice when the problem fits</li></ul></div>
+        <div class="complexity-box"><div class="label">Limitations</div>
+          <ul><li>Doesn't always guarantee an optimal solution (e.g. 0/1 Knapsack)</li><li>Requires proof of correctness before trusting it</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section-block"><h3>Where Greedy Shows Up</h3><div class="chip-row">
+      <span class="chip">Task &amp; CPU scheduling</span>
+      <span class="chip">Network routing (Dijkstra's)</span>
+      <span class="chip">Data compression (Huffman)</span>
+      <span class="chip">Resource allocation</span>
+    </div></div>
+
+    <div class="slide-nav">
+      <button class="nav-btn" id="prevBtn" disabled>&larr; Previous</button>
+      <span class="slide-counter">${currentTopic+1} of ${topics.length}</span>
+      <button class="nav-btn primary" id="nextBtn">Next &rarr;</button>
+    </div>
+  `;
+  return html;
+}
+
+function renderDesign(t){
+  let html = `
+    <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+    <span class="eyebrow">Wrap-up</span>
+    <h1 class="slide-title">${esc(t.title)}</h1>
+    <p class="slide-tagline">${esc(t.tagline)}</p>
+
+    <div class="section-block"><h3>The Two Properties To Check</h3>
+      <div class="complexity-grid">
+        <div class="complexity-box"><div class="label">Optimal Substructure</div>
+          <p style="font-size:13px;color:var(--ink-soft);margin:0;">An optimal solution can be constructed from optimal solutions to its subproblems. In Interval Scheduling, once the earliest-finishing activity is picked, what's left is the same problem, smaller.</p></div>
+        <div class="complexity-box"><div class="label">Greedy Choice Property</div>
+          <p style="font-size:13px;color:var(--ink-soft);margin:0;">A globally optimal solution can be reached by repeatedly choosing a local optimum. In Fractional Knapsack, picking the highest ratio item first always leads to the best result.</p></div>
+      </div>
+    </div>
+
+    <div class="section-block"><h3>General Steps</h3><div class="card">
+      <ol class="styled">
+        <li><strong>Identify the candidate set</strong> — every possible choice.</li>
+        <li><strong>Select a candidate</strong> — apply the greedy criterion.</li>
+        <li><strong>Check feasibility</strong> — make sure it respects constraints.</li>
+        <li><strong>Include the choice</strong> — add it permanently.</li>
+        <li><strong>Repeat</strong> — until done or constraints are exhausted.</li>
+      </ol>
+    </div></div>
+
+    <div class="section-block"><h3>Pseudocode Template</h3>
+      <pre class="code-block">GreedyAlgorithm(problem):
+    solution = {}
+    candidates = generate_candidates(problem)
+
+    while candidates not empty:
+        best = select_best(candidates)     # greedy choice
+        if feasible(solution, best):
+            solution.add(best)
+        remove best from candidates
+
+    return solution</pre>
+    </div>
+
+    <div class="section-block"><h3>Recurring Complexity Patterns</h3><div class="card">
+      <ul class="styled">
+        <li><strong>Greedy + sorting</strong> → O(n log n) — Activity Selection, Fractional Knapsack</li>
+        <li><strong>Greedy + heap / priority queue</strong> → O(n log n) — Huffman Coding, Prim's</li>
+        <li><strong>Greedy + Union-Find</strong> → O(m log n) or O(m α(n)) — Kruskal's</li>
+        <li><strong>Greedy on graphs</strong> → O((n + m) log n) — Dijkstra's</li>
+      </ul>
+    </div></div>
+
+    <div class="callout" style="margin-bottom:10px;"><strong>The takeaway</strong>Greedy trades exhaustive search for speed. When optimal substructure and the greedy choice property both hold, that trade is free — you get the optimal answer, faster than Dynamic Programming would.</div>
+
+    <div class="slide-nav">
+      <button class="nav-btn" id="prevBtn">&larr; Previous</button>
+      <span class="slide-counter">${currentTopic+1} of ${topics.length}</span>
+      <button class="nav-btn primary" id="reviewJump">Jump to Review Mode &rarr;</button>
+    </div>
+  `;
+  return html;
+}
+
+/* ============================================================
+   RENDER: REVIEW MODE
+   ============================================================ */
+function renderReview(){
+  let html = `
+    <span class="eyebrow">Reviewer</span>
+    <h1 class="slide-title">Exam Reviewer</h1>
+    <p class="slide-tagline">Cheat sheet, flashcards, and a scored quiz covering every greedy topic in the module.</p>
+    <div class="review-tabs">
+      <button class="review-tab ${reviewTab==='cheat'?'active':''}" data-tab="cheat">Cheat Sheet</button>
+      <button class="review-tab ${reviewTab==='flash'?'active':''}" data-tab="flash">Flashcards</button>
+      <button class="review-tab ${reviewTab==='quiz'?'active':''}" data-tab="quiz">Quiz</button>
+    </div>
+    <div id="reviewBody"></div>
+  `;
+  return html;
+}
+
+function renderCheatSheet(){
+  return `
+    <table class="cheat">
+      <thead><tr><th>Algorithm</th><th>Time Complexity</th><th>Space Complexity</th></tr></thead>
+      <tbody>
+        ${cheatSheet.map(row=>`<tr><td>${row[0]}</td><td class="time">${row[1]}</td><td class="space">${row[2]}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:20px;"><strong>Rule of thumb</strong>Almost every greedy algorithm costs whatever sorting costs — O(n log n) — unless a heap or Union-Find is doing the ongoing bookkeeping instead.</div>
+  `;
+}
+
+function renderFlashcards(){
+  return `
+    <div class="flash-grid">
+      ${flashcards.map((f,i)=>`
+        <div class="flashcard" data-idx="${i}">
+          <div class="flashcard-inner">
+            <div class="flashcard-face front">
+              <div class="tag">${esc(f.tag)}</div>
+              <h4>${esc(f.front)}</h4>
+              <div class="hint">tap to flip</div>
+            </div>
+            <div class="flashcard-face back">
+              <div>${esc(f.back)}</div>
+              <div class="hint">tap to flip back</div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderQuiz(){
+  if(quizIndex >= quizData.length){
+    const pct = Math.round((quizScore/quizData.length)*100);
+    return `
+      <div class="card quiz-card quiz-score">
+        <div class="num">${quizScore}/${quizData.length}</div>
+        <p>You scored ${pct}% on the greedy algorithms quiz.</p>
+        <button class="nav-btn primary" id="retryQuiz">Retry Quiz</button>
+      </div>
+    `;
+  }
+  const q = quizData[quizIndex];
+  return `
+    <div class="card quiz-card">
+      <div class="quiz-progress">Question ${quizIndex+1} of ${quizData.length} &middot; Score: ${quizScore}</div>
+      <div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" data-idx="${i}">${esc(o)}</button>`).join('')}
+      </div>
+      <div class="quiz-explain" id="quizExplain">${esc(q.explain)}</div>
+      <button class="nav-btn primary hidden" id="quizNext">${quizIndex===quizData.length-1 ? 'See Score' : 'Next Question'} &rarr;</button>
+    </div>
+  `;
+}
+
+function attachReviewEvents(){
+  document.querySelectorAll('.review-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      reviewTab = btn.dataset.tab;
+      renderReviewBody();
+    });
+  });
+}
+
+function renderReviewBody(){
+  document.querySelectorAll('.review-tab').forEach(btn=>btn.classList.toggle('active', btn.dataset.tab===reviewTab));
+  const body = document.getElementById('reviewBody');
+  if(!body) return;
+  if(reviewTab==='cheat'){ body.innerHTML = renderCheatSheet(); }
+  else if(reviewTab==='flash'){
+    body.innerHTML = renderFlashcards();
+    body.querySelectorAll('.flashcard').forEach(card=>{
+      card.addEventListener('click',()=>card.classList.toggle('flipped'));
+    });
+  } else if(reviewTab==='quiz'){
+    body.innerHTML = renderQuiz();
+    attachQuizEvents();
+  }
+}
+
+function attachQuizEvents(){
+  const retry = document.getElementById('retryQuiz');
+  if(retry){
+    retry.addEventListener('click', ()=>{ quizIndex=0; quizScore=0; quizAnswered=false; renderReviewBody(); });
+    return;
+  }
+  const opts = document.querySelectorAll('.quiz-opt');
+  const q = quizData[quizIndex];
+  opts.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(quizAnswered) return;
+      quizAnswered = true;
+      const idx = parseInt(btn.dataset.idx);
+      opts.forEach((b,i)=>{
+        b.disabled = true;
+        if(i===q.correct) b.classList.add('correct');
+        else if(i===idx) b.classList.add('incorrect');
+      });
+      if(idx===q.correct) quizScore++;
+      document.getElementById('quizExplain').classList.add('show');
+      document.getElementById('quizNext').classList.remove('hidden');
+    });
+  });
+  const nextBtn = document.getElementById('quizNext');
+  if(nextBtn){
+    nextBtn.addEventListener('click', ()=>{
+      quizIndex++;
+      quizAnswered = false;
+      renderReviewBody();
+    });
+  }
+}
+
+/* ============================================================
+   MAIN RENDER + NAV
+   ============================================================ */
+function renderMain(){
+  const main = document.getElementById('mainArea');
+  if(mode==='learn'){
+    const t = topics[currentTopic];
+    main.innerHTML = t.render ? t.render(t) : renderTopicSlide(t);
+    const prev = document.getElementById('prevBtn');
+    const next = document.getElementById('nextBtn');
+    if(prev) prev.addEventListener('click', ()=>{ if(currentTopic>0){ currentTopic--; renderMain(); renderSidebar(); window.scrollTo(0,0);} });
+    if(next) next.addEventListener('click', ()=>{ if(currentTopic<topics.length-1){ currentTopic++; renderMain(); renderSidebar(); window.scrollTo(0,0);} });
+    const jump = document.getElementById('reviewJump');
+    if(jump) jump.addEventListener('click', ()=>{ mode='review'; updateModeButtons(); renderMain(); renderSidebar(); window.scrollTo(0,0); });
+  } else {
+    main.innerHTML = renderReview();
+    attachReviewEvents();
+    renderReviewBody();
+  }
+}
+
+document.getElementById('btnLearn').addEventListener('click', ()=>{ mode='learn'; updateModeButtons(); renderMain(); renderSidebar(); });
+document.getElementById('btnReview').addEventListener('click', ()=>{ mode='review'; updateModeButtons(); renderMain(); renderSidebar(); });
+
+document.addEventListener('keydown', (e)=>{
+  if(mode!=='learn') return;
+  if(e.key==='ArrowRight' && currentTopic<topics.length-1){ currentTopic++; renderMain(); renderSidebar(); }
+  if(e.key==='ArrowLeft' && currentTopic>0){ currentTopic--; renderMain(); renderSidebar(); }
+});
+
+const sidebarToggle = document.getElementById('sidebarToggle');
+if(sidebarToggle){
+  sidebarToggle.addEventListener('click', ()=>{
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+}
+
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
